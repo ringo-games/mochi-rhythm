@@ -101,3 +101,9 @@ tools/build_charts.py  譜面生成スクリプト
 - 実時間の自動プレイ（`?autoplay=1`、等速）で 15 秒間 49 ノーツすべて「良」・不可0 → 判定と `audio.currentTime` の同期を確認。
 - キーボード入力（F/J=赤、D/K=青）、色ちがい押下＝不可、タイミング調整の +/−/リセット、最高記録の保存と選曲画面への反映を確認。
 - 検証用パラメータ：`?autoplay=1`（自動で押す）、`&rate=N`（再生速度を上げて通し確認）。
+- 本番（https://ringo-games.github.io/mochi-rhythm/）でも同じ390×844の検証を実施済み（全ファイルHTTP 200・ローカルとsha256一致・コンソールエラー0・横はみ出し0・実プレイで良判定・自動プレイで結果画面まで）。
+
+## 公開・更新メモ
+
+- GitHub Pages の公開元は `gh-pages` ブランチ（`/`）。`main` を更新したら `git push origin main:gh-pages` も実行して同期する。
+- GitHub App の権限では Pages のAPI有効化ができないため、`gh-pages` ブランチの push で自動的に Pages が有効になる。
