@@ -44,9 +44,11 @@ SONGS = [
     dict(
         id="catlife", file="audio/cat_life.mp3",
         title="Cat life", bpm=120.0, phase=0.064, unit=0.25,      # 8th note grid
-        playFrom=4.06, playTo=142.0,
-        rollPlan=[[56.2, 60.0], [124.2, 128.0]],
-        hot=[[56.2, 66.0], [100.0, 112.0], [124.2, 134.0]],
+        # 曲は34小節（68.0秒）のループ。2小節ぶんの頭（0–4.06s）を除いた1周をまるごと使う。
+        # 終わりはループ境界 68.06s（フレーズの切れ目）。
+        playFrom=4.06, playTo=68.06,
+        rollPlan=[[56.2, 60.0]],
+        hot=[[56.2, 66.0]],
         charts=[
             dict(id="easy", label="かんたん", stars=2, kind="cat_easy"),
             dict(id="normal", label="ふつう", stars=3, kind="cat_normal"),
@@ -55,9 +57,12 @@ SONGS = [
     dict(
         id="shiningstar", file="audio/shining_star_short.mp3",
         title="シャイニングスター", bpm=157.99, phase=0.003, unit=60.0 / 157.99 / 4,   # 16th grid
-        playFrom=3.05, playTo=80.2,
-        rollPlan=[[45.6, 48.6], [56.25, 58.0]],
-        hot=[[27.3, 47.0], [48.6, 70.9], [71.4, 79.0]],
+        # イントロ（3.04s〜）→ Aメロ（9.65s〜）→ Bメロ（22.0s〜）→ サビ（35.3s〜65.32s）。
+        # サビの歌い切り「トキメキを感じて」の余韻が終わる 65.32s（43小節目の頭）で終わる。
+        # 歌詞のフレーズ途中（LaLaLa の前）で切らない。
+        playFrom=3.05, playTo=65.32,
+        rollPlan=[[56.25, 58.0]],
+        hot=[[35.29, 65.32]],
         charts=[
             dict(id="normal", label="ふつう", stars=3, kind="star_normal"),
             dict(id="hard", label="むずかしい", stars=4, kind="star_hard"),
@@ -66,9 +71,11 @@ SONGS = [
     dict(
         id="fantasy15", file="audio/fantasy15.mp3",
         title="駆け抜ける戦場の嵐", bpm=120.0, phase=0.007, unit=1.0 / 6.0,   # 1/6s = triplet-8th grid
-        playFrom=0.6, playTo=112.0,
-        rollPlan=[[52.1, 56.0], [100.1, 104.0]],
-        hot=[[40.0, 60.0], [88.0, 112.0]],
+        # 後半のAメロ（64.0s〜）→ 大サビ（88.0s〜112.0s）→ 原曲のアウトロが自然に消える 120.0s まで。
+        # 原曲自体がループ用の曲で、112.0s からは冒頭テーマの再現アウトロがフェードしていく。
+        playFrom=64.0, playTo=120.0,
+        rollPlan=[[100.1, 104.0]],
+        hot=[[88.0, 112.0]],
         charts=[
             dict(id="hard", label="むずかしい", stars=4, kind="fant_hard"),
             dict(id="oni", label="おに", stars=5, kind="fant_oni"),
@@ -102,8 +109,12 @@ def make_chart(song, chart, feats):
     rec = RECIPES[chart["kind"]]
     step = rec["step"]
     beat_sec = 60.0 / song["bpm"]
+    # 終わり際は最後の FADE_OUT 秒で音量を絞ってフェードアウトするため、
+    # 譜面のノーツもその手前（playTo - FADE_OUT）で終わらせる（無音の死角で叩かせない）。
+    fade_out = song.get("fadeOut", 2.0)
+    note_end = song["playTo"] - fade_out
     k0 = int(math.ceil((song["playFrom"] - ph) / unit))
-    k1 = int(math.floor((song["playTo"] - ph) / unit))
+    k1 = int(math.floor((note_end - ph) / unit))
     rolls = [r for r in song["rollPlan"]]
     def in_roll(t, pad=0.12):
         for a, b in rolls:
