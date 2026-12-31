@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e5e2d5">
+<meta name="description" content="厳粛なる餅つき音頭 — 赤はつく、青はこねる。音に合わせて臼を叩く、餅つきリズムゲーム。">
+<meta property="og:title" content="厳粛なる餅つき音頭">
+<meta property="og:description" content="赤は、つく。青は、こねる。音に合わせて臼を叩く、餅つきリズムゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ringo-games.github.io/mochi-rhythm/">
+<meta name="twitter:card" content="summary">
+<title>厳粛なる餅つき音頭</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== 表紙 ===== -->
+  <section id="screen-title" class="screen active" aria-label="表紙">
+    <div class="title-inner">
+      <p class="title-kicker">餅つきリズム</p>
+      <h1 class="game-title">厳粛なる<br>餅つき音頭</h1>
+      <p class="lead">
+        赤は、つく。<br>
+        青は、こねる。<br>
+        音に合わせて、臼を叩け。<br>
+        連打のあいだ、餅は異常に伸びる。
+      </p>
+
+      <nav class="menu" aria-label="メニュー">
+        <button type="button" class="btn btn-primary" id="btnStart">はじめる</button>
+        <div class="menu-row">
+          <button type="button" class="btn" id="btnHow">あそびかた</button>
+          <button type="button" class="btn" id="btnCreditsTitle">クレジット</button>
+        </div>
+      </nav>
+
+      <p class="record-line" id="titleRecord">最高記録　—</p>
+
+      <figure class="circle-portrait">
+        <img src="assets/portrait_tsukite.jpg" alt="つき手の顔">
+      </figure>
+      <p class="circle-caption">つき手。今日は、あなたの番だ。</p>
+
+      <footer class="site-footer" aria-label="クレジット">
+        <p>音楽：魔王魂 ／ Cat life / GT-K（@gtkcatlife）</p>
+        <p class="footer-warn">音源ファイルの抽出・別用途利用は禁止です</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===== 選曲 ===== -->
+  <section id="screen-select" class="screen" aria-label="選曲">
+    <header class="sub-head">
+      <button type="button" class="icon-btn" id="btnSelectBack">表紙へ</button>
+      <h2 class="sub-title">選曲</h2>
+      <button type="button" class="icon-btn" id="btnSettings">設定</button>
+    </header>
+    <div class="select-inner">
+      <p class="select-lead">曲と難しさを選ぶ。叩くと、そのまま始まる。</p>
+      <div class="song-list" id="songList"></div>
+      <footer class="site-footer" aria-label="クレジット">
+        <p>音楽：魔王魂（シャイニングスター／駆け抜ける戦場の嵐）</p>
+        <p>Cat life / GT-K（@gtkcatlife） — OpenTracks（旧DOVA-SYNDROME）</p>
+        <p class="footer-warn">音源ファイルの抽出・別用途利用は禁止です</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===== プレイ ===== -->
+  <section id="screen-play" class="screen" aria-label="餅つき">
+    <header class="hud">
+      <button type="button" class="icon-btn" id="btnQuit">やめる</button>
+      <div class="hud-song"><span id="hudSong">—</span><span class="hud-diff" id="hudDiff">—</span></div>
+      <button type="button" class="icon-btn" id="btnMute">音</button>
+    </header>
+    <div class="hud2">
+      <div class="hud-score"><span class="hud-label">点</span><b id="hudScore">0</b></div>
+      <div class="hud-combo" id="hudCombo"><b>0</b><span>連</span></div>
+      <div class="soul" id="soulBox">
+        <span class="soul-label">魂</span>
+        <div class="soul-bar"><i id="soulFill"></i></div>
+      </div>
+    </div>
+
+    <div class="stage-frame" id="stageFrame">
+      <canvas id="stage"></canvas>
+      <div class="gallery-count" id="galleryCount">見物人 2</div>
+      <div class="stage-banner" id="stageBanner" hidden><span id="stageBannerMain"></span><small id="stageBannerSub"></small></div>
+      <div class="stage-caption" id="stageCaption" hidden></div>
+      <div class="lengthen-tag" id="lengthenTag" hidden>のび <b id="lengthenPct">0</b>%</div>
+      <div class="countdown" id="countdown" hidden>
+        <span class="countdown-main" id="countdownMain">三</span>
+        <small class="countdown-sub" id="countdownSub">構えて</small>
+      </div>
+    </div>
+
+    <div class="lane-frame" id="laneFrame">
+      <canvas id="lane"></canvas>
+      <div class="judge" id="judge" hidden></div>
+      <div class="lane-tag" id="laneTag" hidden>連打！</div>
+    </div>
+
+    <div class="pad" id="pad">
+      <button type="button" class="pad-btn pad-don" id="btnDon"><span class="pad-main">つく</span><span class="pad-sub">赤 ・ F / J</span></button>
+      <button type="button" class="pad-btn pad-ka" id="btnKa"><span class="pad-main">こねる</span><span class="pad-sub">青 ・ D / K</span></button>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="overlay-card">
+        <p class="kicker">休憩</p>
+        <h3 class="overlay-title">臼を置いた</h3>
+        <p class="overlay-text" id="pauseText">つづきから再開できます。</p>
+        <nav class="menu">
+          <button type="button" class="btn btn-primary" id="btnResume">つづける</button>
+          <button type="button" class="btn" id="btnQuitConfirm">やめる</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 結果 ===== -->
+  <section id="screen-result" class="screen" aria-label="結果">
+    <div class="result-inner">
+      <p class="kicker">けっか</p>
+      <h2 class="res-song" id="resSong">—</h2>
+      <div class="res-rank-row">
+        <div class="rank-stamp" id="resRank">A</div>
+        <div class="res-rank-text">
+          <p class="rank-title" id="resRankTitle">つき手</p>
+          <p class="rank-acc" id="resAcc">達成率 0%</p>
+          <p class="rank-new" id="resNew" hidden>自己ベスト更新</p>
+        </div>
+      </div>
+      <p class="res-badge" id="resBadge" hidden>お餅完成！</p>
+
+      <div class="stats">
+        <div class="stat stat-p"><span class="stat-label">良</span><span class="stat-val" id="resPerfect">0</span></div>
+        <div class="stat stat-g"><span class="stat-label">可</span><span class="stat-val" id="resGood">0</span></div>
+        <div class="stat stat-m"><span class="stat-label">不可</span><span class="stat-val" id="resMiss">0</span></div>
+        <div class="stat"><span class="stat-label">最大コンボ</span><span class="stat-val" id="resCombo">0</span></div>
+        <div class="stat stat-wide"><span class="stat-label">スコア</span><span class="stat-val" id="resScore">0</span></div>
+      </div>
+
+      <figure class="face-frame">
+        <div class="face-frame-img"><img id="resMochi" src="assets/mochi_2.jpg" alt="臼の中身" width="512" height="512"></div>
+        <figcaption class="face-cap" id="resMochiCap">つきたての餅</figcaption>
+      </figure>
+
+      <p class="res-credit" id="resCredit">音楽：魔王魂</p>
+
+      <nav class="menu" aria-label="結果メニュー">
+        <button type="button" class="btn btn-primary" id="btnRetry">もう一度</button>
+        <div class="share-row">
+          <a class="btn btn-x" id="btnShareX" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+          <button type="button" class="btn" id="btnResSelect">選曲へ</button>
+        </div>
+        <a class="ofuse-link" id="btnOfuse" href="https://ofuse.me/b8cfc217" target="_blank" rel="noopener noreferrer">応援する（OFUSE）</a>
+        <div class="menu-row">
+          <button type="button" class="btn btn-small" id="btnCreditsRes">クレジット・規約</button>
+          <button type="button" class="btn btn-small" id="btnResTitle">表紙へ</button>
+        </div>
+      </nav>
+
+      <footer class="site-footer" aria-label="クレジット">
+        <p id="resFooterCredits">音楽：魔王魂 ／ Cat life / GT-K（@gtkcatlife）</p>
+        <p class="footer-warn">音源ファイルの抽出・別用途利用は禁止です</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===== モーダル ===== -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">—</h3>
+        <button type="button" class="icon-btn" id="modalClose">閉じる</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+</div>
+<script src="charts.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
